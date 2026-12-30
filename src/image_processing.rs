@@ -8,6 +8,7 @@ use std::io::Cursor;
 
 pub const TARGET_SIZE: u32 = 512;
 pub const TARGET_SIZE_USIZE: usize = TARGET_SIZE as usize;
+const WEB_MAX_BYTES: usize = 1_000_000;
 pub const MAX_INPUT_BYTES: usize = 32 * 1024 * 1024;
 const MAX_INPUT_PIXELS: u64 = 24_000_000;
 const JPEG_QUALITY: u8 = 90;
@@ -41,6 +42,9 @@ pub fn prepare_avatar(input: &[u8]) -> CoreResult<PreparedImage> {
 
 /// Web uploads retain the native square crop up to the protocol's 2048 px limit.
 pub fn prepare_web_avatar(input: &[u8]) -> CoreResult<PreparedImage> {
+    if input.len() > WEB_MAX_BYTES {
+        return Err(AvatarError::ImageTooLarge);
+    }
     prepare(input, true)
 }
 
@@ -92,7 +96,6 @@ fn prepare(input: &[u8], high_resolution: bool) -> CoreResult<PreparedImage> {
     let use_png = source_format == ImageFormat::Png || keep_alpha;
     if high_resolution {
         // Leave room for the input, upload state and packet buffers in the 8 MiB VM.
-        const WEB_BYTE_BUDGET: usize = 1536 * 1024;
         let mut size = side.min(2048);
         loop {
             let scaled;
@@ -103,12 +106,12 @@ fn prepare(input: &[u8], high_resolution: bool) -> CoreResult<PreparedImage> {
                 &scaled
             };
             let prepared = encode(pixels, use_png, 95)?;
-            if prepared.bytes.len() <= WEB_BYTE_BUDGET {
+            if prepared.bytes.len() <= WEB_MAX_BYTES {
                 return Ok(prepared);
             }
             if !use_png {
                 let prepared = encode(pixels, false, 85)?;
-                if prepared.bytes.len() <= WEB_BYTE_BUDGET {
+                if prepared.bytes.len() <= WEB_MAX_BYTES {
                     return Ok(prepared);
                 }
             }

@@ -8,8 +8,9 @@ document.querySelector('#image').addEventListener('change', event => {
   status.textContent = '';
   const file = event.target.files[0];
   if (!file) return;
-  if (file.size > 32 * 1024 * 1024) {
-    status.textContent = 'Hãy chọn ảnh nhỏ hơn 32 MB.';
+  if (file.size > 1_000_000) {
+    event.target.value = '';
+    status.textContent = 'Ảnh vượt quá 1 MB. Vui lòng chọn ảnh khác.';
     return;
   }
   url = URL.createObjectURL(file);

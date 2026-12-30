@@ -27,7 +27,7 @@ const workerPath = ['release', 'debug']
   .find(existsSync);
 const sessions = new Map();
 let active = 0;
-const maxImage = 32 * 1024 * 1024;
+const maxImage = 1_000_000;
 
 function fail(status, code) {
   return Object.assign(new Error(code), { status, code });
