@@ -17,6 +17,6 @@ Máy chủ cần kết nối TCP ra ngoài tới dịch vụ Garena. Đặt gi�
 
 ## Luồng xử lý
 
-Ảnh xem trước nằm trong trình duyệt. Khi người dùng gửi form, worker gọi `prepare_web_avatar` để xử lý hướng ảnh và cắt vuông tối đa 2048 × 2048 px trong giới hạn dung lượng của bản web, rồi gọi `change_avatar`. Nếu Garena yêu cầu CAPTCHA, trình duyệt nhận ảnh và một mã phiên ngẫu nhiên. Worker giữ phiên trong bộ nhớ và gọi `continue_captcha` khi nhận câu trả lời. Hủy hoặc để quá ba phút ở bước nhập mã sẽ đóng worker.
+Ảnh xem trước nằm trong trình duyệt. Khi người dùng gửi form, worker gọi `prepare_avatar` để xử lý hướng ảnh và cắt vuông rồi đưa về 512 × 512 px như APK gốc, rồi gọi `change_avatar`. Nếu Garena yêu cầu CAPTCHA, trình duyệt nhận ảnh và một mã phiên ngẫu nhiên. Worker giữ phiên trong bộ nhớ và gọi `continue_captcha` khi nhận câu trả lời. Hủy hoặc để quá ba phút ở bước nhập mã sẽ đóng worker.
 
 Backend nhận trực tiếp mật khẩu. Lõi gốc dùng mô-đun nhị phân `vendor/sign_cos.wasm` và HTTP cho phần tải ảnh, CAPTCHA. HTTPS của website bảo vệ chặng trình duyệt đến backend. Trước khi mở cho người khác nhập tài khoản, cần xác minh mô-đun này và quyền sử dụng nêu trong [NOTICE](../NOTICE).

@@ -1,3 +1,4 @@
+import { checkImage } from './check-image.js';
 const byId = id => document.getElementById(id);
 const form = byId('change');
 const password = byId('password');
@@ -39,6 +40,7 @@ byId('agree').addEventListener('click', () => {
 let session = '';
 let busy = false;
 let previewUrl = '';
+let validImage;
 const messages = {
   terms_required: 'Vui lòng đọc và đồng ý với điều khoản hiện tại trước khi cập nhật ảnh.',
   invalid_argument: 'Kiểm tra tài khoản, mật khẩu và ảnh đã chọn.',
@@ -48,6 +50,7 @@ const messages = {
   login_rejected: 'Garena từ chối đăng nhập. Hãy kiểm tra thông tin tài khoản.',
   invalid_state: 'Phiên xác minh đã kết thúc. Hãy gửi lại yêu cầu.',
   busy: 'Máy chủ đang bận. Hãy thử lại sau.',
+  http_error: 'Chưa xác nhận được kết quả khi trao đổi với Garena. Hãy kiểm tra avatar trong game trước khi thử lại.',
   network_error: 'Không xác nhận được kết quả. Hãy kiểm tra ảnh trong tài khoản trước khi thử lại.',
   captcha_fetch_failed: 'Không tải được ảnh CAPTCHA từ Garena.',
   worker_missing: 'Máy chủ chưa cài bộ xử lý đổi ảnh.',
@@ -58,7 +61,7 @@ function status(message, error = false) {
 }
 function sync() {
   fields.disabled = busy || Boolean(session);
-  byId('update').disabled = fields.disabled || !consent.checked || !byId('image').files.length;
+  byId('update').disabled = fields.disabled || !consent.checked || !validImage || validImage !== byId('image').files[0];
   form.elements.account.disabled = !consent.checked;
   form.elements.password.disabled = !consent.checked;
   togglePassword.disabled = fields.disabled || !consent.checked;
@@ -67,28 +70,34 @@ function sync() {
   byId('challenge').hidden = !session;
   for (const control of verify.elements) control.disabled = busy;
 }
-byId('image').addEventListener('change', event => {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
+byId('image').addEventListener('change', async event => {
   const input = event.target;
   const file = input.files[0];
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  const url = file ? URL.createObjectURL(file) : '';
+  previewUrl = url;
+  validImage = undefined;
   preview.hidden = true;
   preview.removeAttribute('src');
-  filename.textContent = defaultHint;
+  filename.textContent = file ? 'Đang kiểm tra ảnh…' : defaultHint;
   status('');
   sync();
   if (!file) return;
-  if (file.size > 32 * 1024 * 1024) {
+  try {
+    await checkImage(file, url);
+    if (previewUrl !== url) return;
+    validImage = file;
+    preview.src = url;
+    preview.hidden = false;
+    filename.textContent = file.name + ' · Sẵn sàng để gửi';
+  } catch (error) {
+    if (previewUrl !== url) return;
+    URL.revokeObjectURL(url);
+    previewUrl = '';
     input.value = '';
-    sync();
-    filename.textContent = 'Ảnh vượt quá 32 MiB. Vui lòng chọn ảnh khác.';
-    status(filename.textContent, true);
-    return;
+    filename.textContent = error.message;
   }
-  filename.textContent = file.name;
-  previewUrl = URL.createObjectURL(file);
-  preview.onload = () => { preview.hidden = false; };
-  preview.onerror = () => status('Trình duyệt chưa đọc được ảnh xem trước. Bạn có thể chọn tệp JPG hoặc PNG.', true);
-  preview.src = previewUrl;
+  sync();
 });
 async function submit(path, payload, progress) {
   if (busy) return;
@@ -128,7 +137,7 @@ async function submit(path, payload, progress) {
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (busy || session || !consent.checked) return;
+  if (busy || session || !consent.checked || !validImage || validImage !== byId('image').files[0]) return;
   const payload = new FormData(form);
   form.elements.password.value = '';
   submit('change', payload, 'Đang xử lý ảnh và kết nối Garena…');

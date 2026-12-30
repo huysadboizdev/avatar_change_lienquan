@@ -17,6 +17,7 @@ const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/gioi-thieu', ['demo.html', 'text/html; charset=utf-8']],
   ['/demo.js', ['demo.js', 'text/javascript']],
+  ['/check-image.js', ['check-image.js', 'text/javascript']],
   ['/coffee-qr.png', ['coffee-qr.png', 'image/png']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],

@@ -1,6 +1,6 @@
 //! One stdin/stdout worker per web attempt, including any CAPTCHA retries.
 use base64::{engine::general_purpose::STANDARD, Engine};
-use garena_avatar_core::{change_avatar, continue_captcha, image_processing::prepare_web_avatar};
+use garena_avatar_core::{change_avatar, continue_captcha, image_processing::prepare_avatar};
 use serde::Deserialize;
 use serde_json::json;
 use std::io::{self, BufRead, Write};
@@ -24,7 +24,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let Some(first) = lines.next() else { return Ok(()) };
     let start: Start = serde_json::from_str(&first?)?;
     let bytes = STANDARD.decode(&start.image)?;
-    let image = match prepare_web_avatar(&bytes) {
+    let image = match prepare_avatar(&bytes) {
         Ok(image) => image,
         Err(error) => return Ok(send(json!({"ok":false,"code":error.code()}))?),
     };

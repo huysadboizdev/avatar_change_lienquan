@@ -1,20 +1,26 @@
 const preview = document.querySelector('#preview');
 const status = document.querySelector('#status');
 let url;
-document.querySelector('#image').addEventListener('change', event => {
+document.querySelector('#image').addEventListener('change', async event => {
   if (url) URL.revokeObjectURL(url);
   preview.hidden = true;
   preview.removeAttribute('src');
   status.textContent = '';
   const file = event.target.files[0];
+  const current = file ? URL.createObjectURL(file) : '';
+  url = current;
   if (!file) return;
-  if (file.size > 32 * 1024 * 1024) {
+  try {
+    await checkImage(file, current);
+    if (url !== current) return;
+    preview.src = current;
+    preview.hidden = false;
+  } catch (error) {
+    if (url !== current) return;
+    URL.revokeObjectURL(current);
+    url = '';
     event.target.value = '';
-    status.textContent = 'Ảnh vượt quá 32 MiB. Vui lòng chọn ảnh khác.';
-    return;
+    status.textContent = error.message;
   }
-  url = URL.createObjectURL(file);
-  preview.onload = () => { preview.hidden = false; };
-  preview.onerror = () => { status.textContent = 'Không đọc được ảnh. Hãy chọn tệp JPG hoặc PNG.'; };
-  preview.src = url;
 });
+import { checkImage } from './check-image.js';
