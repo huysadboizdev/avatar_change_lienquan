@@ -22,8 +22,11 @@ h1 span { color:#e6714f }
 h1 em { display:block; font-style:normal; color:var(--accent) }
 .intro { max-width:68ch }
 .intro { margin:12px 0 28px; color:#575c72 }
-.locket-offer { margin:-10px 0 24px; font-size:15px; line-height:1.6 }
-.locket-offer a { color:var(--accent); font-weight:650; text-underline-offset:3px }
+.locket-offer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; margin:-8px 0 24px; padding:12px 16px; border:1px solid #e3bd61; border-left:4px solid #a46c0d; border-radius:14px; background:linear-gradient(105deg,#fff1bf,#fff9e9); color:#4e3811 }
+.locket-offer strong { font-weight:800; color:#563900; background:linear-gradient(transparent 68%,#ffcf55 68%) }
+.locket-offer a { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:44px; padding:8px 16px; border-radius:10px; color:#352500; background:#ffd15d; font-weight:700; text-decoration:none }
+.locket-offer a:hover { background:#ffc336; text-decoration:underline }
+@media(max-width:480px) { .locket-offer a { width:100% } }
 fieldset { border:0; padding:0; margin:0; min-width:0; display:grid; grid-template-columns:1fr 1fr; gap:20px }
 .card,dialog { background:#fff; border:1px solid #d9d9de; border-radius:22px; box-shadow:0 8px 25px #25263f08; padding:clamp(18px,2.6vw,30px); min-width:0 }
 h2 { display:flex; align-items:center; gap:10px; margin:0 0 20px; font-size:22px; letter-spacing:-.045em }
