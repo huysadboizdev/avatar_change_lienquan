@@ -43,6 +43,7 @@ pub struct AvatarClient {
     backend: Backend,
     connection: Option<GxxConnection>,
     timeout: Duration,
+    pub(crate) operation: &'static str,
 }
 
 impl AvatarClient {
@@ -51,6 +52,7 @@ impl AvatarClient {
             backend: Backend::new()?,
             connection: None,
             timeout: DEFAULT_TIMEOUT,
+            operation: "login",
         })
     }
 
@@ -145,6 +147,7 @@ impl AvatarClient {
     }
 
     pub fn login(&mut self, account: &str, password: &str) -> CoreResult<LoginOutcome> {
+        self.operation = "login";
         self.backend.reset()?;
         self.connection = None;
         let (code, initial_packet) = self.backend.start_login(account, password)?;
@@ -156,6 +159,7 @@ impl AvatarClient {
     }
 
     pub fn submit_captcha(&mut self, captcha_key: &str, answer: &str) -> CoreResult<LoginOutcome> {
+        self.operation = "captcha";
         let (code, initial_packet) = self.backend.retry_with_captcha(captcha_key, answer)?;
         if code != CODE_OK {
             return Err(AvatarError::from_status(code));
@@ -165,6 +169,7 @@ impl AvatarClient {
     }
 
     pub fn change_avatar(&mut self, image: &[u8], model: &str) -> CoreResult<()> {
+        self.operation = "upload_init";
         if self.backend.stage()? != STAGE_IDLE {
             return Err(AvatarError::NotLoggedIn);
         }
@@ -199,6 +204,7 @@ impl AvatarClient {
             return Err(AvatarError::from_status(code));
         }
 
+        self.operation = "upload_image";
         while self.backend.stage()? == STAGE_UPLOAD {
             let chunk = self
                 .backend
@@ -223,6 +229,7 @@ impl AvatarClient {
             }
         }
 
+        self.operation = "confirm";
         let (code, update) = self.backend.build_user_info_update()?;
         if code != CODE_OK || update.is_empty() {
             return Err(if code != CODE_OK {

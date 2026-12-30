@@ -33,6 +33,8 @@ pub struct ChangeResponse {
     pub ok: bool,
     pub code: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub step: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub handle: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub captcha_image: Option<String>,
@@ -43,6 +45,7 @@ impl ChangeResponse {
         Self {
             ok: true,
             code: "done".to_string(),
+            step: None,
             handle: None,
             captcha_image: None,
         }
@@ -52,6 +55,7 @@ impl ChangeResponse {
         Self {
             ok: false,
             code: error.code().to_string(),
+            step: None,
             handle: None,
             captcha_image: None,
         }
@@ -61,6 +65,7 @@ impl ChangeResponse {
         Self {
             ok: false,
             code: "captcha_required".to_string(),
+            step: None,
             handle: Some(handle),
             captcha_image: Some(STANDARD.encode(image)),
         }
@@ -93,7 +98,7 @@ pub fn change_avatar(account: &str, password: &str, image: &[u8], model: &str) -
         Ok(LoginOutcome::CaptchaRequired { captcha_key }) => {
             create_captcha_session(client, image, &model, captcha_key)
         }
-        Err(error) => ChangeResponse::error(&error),
+        Err(error) => ChangeResponse { step: Some(client.operation), ..ChangeResponse::error(&error) },
     }
 }
 
@@ -121,7 +126,7 @@ pub fn continue_captcha(handle: u64, answer: &str) -> ChangeResponse {
                 Err(error) => ChangeResponse::error(&error),
             }
         }
-        Err(error) => ChangeResponse::error(&error),
+        Err(error) => ChangeResponse { step: Some(session.client.operation), ..ChangeResponse::error(&error) },
     }
 }
 
@@ -133,7 +138,7 @@ pub fn cancel(handle: u64) {
 fn finish_avatar_change(mut client: AvatarClient, image: &[u8], model: &str) -> ChangeResponse {
     match client.change_avatar(image, model) {
         Ok(()) => ChangeResponse::done(),
-        Err(error) => ChangeResponse::error(&error),
+        Err(error) => ChangeResponse { step: Some(client.operation), ..ChangeResponse::error(&error) },
     }
 }
 

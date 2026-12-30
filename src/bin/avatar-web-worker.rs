@@ -32,7 +32,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     drop(start);
     drop(bytes);
     loop {
-        send(json!({"ok":result.ok, "code":result.code, "captcha_image":result.captcha_image}))?;
+        send(json!({"ok":result.ok, "code":result.code, "step":result.step, "captcha_image":result.captcha_image}))?;
         let Some(handle) = result.handle else { break };
         let Some(line) = lines.next() else { break };
         let answer: String = serde_json::from_str(&line?)?;

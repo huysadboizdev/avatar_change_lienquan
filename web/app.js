@@ -55,6 +55,13 @@ const messages = {
   captcha_fetch_failed: 'Không tải được ảnh CAPTCHA từ Garena.',
   worker_missing: 'Máy chủ chưa cài bộ xử lý đổi ảnh.',
 };
+const stepLabels = {
+  login: 'đăng nhập Garena',
+  captcha: 'xác minh CAPTCHA',
+  upload_init: 'khởi tạo lượt tải ảnh',
+  upload_image: 'tải dữ liệu ảnh',
+  confirm: 'xác nhận cập nhật avatar',
+};
 function status(message, error = false) {
   byId('status').textContent = message;
   byId('status').className = error ? 'error' : '';
@@ -123,7 +130,9 @@ async function submit(path, payload, progress) {
     } else if (result.ok && result.code === 'cancelled') {
       status('Đã hủy yêu cầu.');
     } else {
-      status(messages[result.code] || 'Không thể hoàn tất yêu cầu (' + result.code + ').', true);
+      const step = stepLabels[result.step];
+      const message = messages[result.code] || 'Yêu cầu chưa hoàn tất.';
+      status(step ? `Lỗi ở bước ${step} (${result.code}). ${message}` : `${message} (${result.code})`, true);
     }
   } catch {
     session = '';
