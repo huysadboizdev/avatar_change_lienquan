@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef"><title>Đổi ảnh đại diện nét như ảnh gốc · Avatar Liên Quân HuyDev</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap brand"><span class="mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.1"/></svg></span><span class="wordmark"><strong>Avatar Liên Quân</strong><span class="signature">HuyDev</span></span><button type="button" id="coffee-open" aria-haspopup="dialog" aria-controls="coffee"><span aria-hidden="true">☕</span> Mời HuyDev cà phê</button><button type="button" class="terms-link" data-terms><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg> Điều khoản</button></div></header>
+<main class="wrap">
+  <h1>Đổi ảnh đại diện <em>nét như ảnh gốc<span>.</span></em></h1>
+  <p class="intro">Chọn ảnh gốc, xem trước khung cắt và cập nhật lên Garena ở độ phân giải tới 2048 × 2048 px. Độ nét trong game còn tùy cách game hiển thị.</p>
+  <form id="change" method="post" action="/api/change">
+    <fieldset id="fields" disabled>
+      <section class="card">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-6 4 4 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1"/></svg> Ảnh đại diện</h2>
+        <div class="stage"><div class="art" aria-hidden="true"></div><div class="frame"><div class="portrait"><img id="preview" alt="Ảnh đại diện đã chọn" hidden></div></div><span class="size">Tối đa 2048 × 2048 px</span></div>
+        <label class="picker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> Chọn ảnh từ thiết bị<input type="file" name="image" id="image" required accept="image/jpeg,image/png,image/webp,image/gif,image/bmp"></label>
+        <p class="hint" id="filename">JPG, PNG, WebP, GIF hoặc BMP · Tối đa 32 MB</p>
+        <p class="hint">Cắt vuông từ giữa, giữ tối đa 2048 px mỗi cạnh. Ảnh nhỏ giữ nguyên độ phân giải; ảnh quá nặng có thể được thu nhỏ.</p>
+      </section>
+      <section class="card details">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg> Tài khoản Garena</h2>
+        <label>Tên đăng nhập<input name="account" disabled autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="256"></label>
+        <label>Mật khẩu<span class="private-field"><input name="password" aria-describedby="password-notice" disabled type="password" placeholder=" " autocomplete="current-password" required maxlength="1024"><span class="private-mask" aria-hidden="true">••••••••</span></span></label>
+        <div class="consent privacy-note"><p id="password-notice">Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, <strong>máy chủ Avatar Liên Quân HuyDev nhận tên đăng nhập, mật khẩu và ảnh</strong> để đăng nhập Garena và đổi ảnh cho bạn.</p>
+          <button type="button" class="text-link" data-terms>Xem điều khoản và quyền riêng tư</button>
+          <label class="check"><input id="consent" name="consent" type="checkbox" value="v3" required> Đồng ý với điều khoản sử dụng.</label>
+        </div>
+        <button id="update" class="primary" type="submit" disabled>Cập nhật ảnh đại diện <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </section>
+    </fieldset>
+  </form>
+  <noscript>Hãy bật JavaScript để dùng công cụ này.</noscript>
+  <section class="card challenge" id="challenge" hidden>
+    <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg> Xác minh CAPTCHA</h2>
+    <form id="verify" method="post" action="/api/captcha">
+      <img id="captchaImage" alt="Mã xác minh của Garena">
+      <label>Nhập mã trong ảnh<input id="answer" required maxlength="128" autocomplete="off" autocapitalize="none"></label>
+      <div class="actions"><button class="primary">Xác minh</button><button id="cancel" type="button">Hủy</button></div>
+    </form>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <dialog id="coffee" aria-labelledby="coffee-title">
+    <h2 id="coffee-title">Mời HuyDev một ly cà phê</h2>
+    <div class="coffee-body">
+      <img src="/coffee-qr.png" width="200" height="200" alt="VietQR ủng hộ HuyDev qua ngân hàng MB">
+      <div><p>Nếu công cụ hữu ích, bạn có thể quét mã bằng ứng dụng ngân hàng và chọn số tiền muốn ủng hộ.</p>
+        <p><strong>HA QUANG HUY</strong><br>MB Bank · <strong>0763076124</strong></p>
+        <a href="/coffee-qr.png" download="HuyDev-VietQR.png">Tải mã QR về máy</a>
+      </div>
+    </div>
+    <form method="dialog"><button>Đóng</button></form>
+  </dialog>
+</main>
+<dialog id="terms" aria-labelledby="terms-title" aria-describedby="privacy-summary">
+  <div class="dialog-head"><span class="mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg></span><form method="dialog"><button aria-label="Đóng điều khoản" class="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
+  <h2 id="terms-title">Quyền riêng tư và điều khoản</h2>
+  <p class="demo-link"><a href="/gioi-thieu">Quay video giới thiệu mà không cần nhập tài khoản</a></p>
+  <section class="privacy-note" aria-labelledby="privacy-heading">
+    <h3 id="privacy-heading">Ai nhận mật khẩu Garena của bạn?</h3>
+    <p id="privacy-summary">Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, trình duyệt gửi <strong>tên đăng nhập, mật khẩu và ảnh đã chọn đến máy chủ Avatar Liên Quân HuyDev</strong>. Đây là dịch vụ cộng đồng độc lập với Garena.</p>
+    <p>Máy chủ dùng thông tin này để đăng nhập Garena và đổi ảnh cho bạn. Bấm <strong>“Tôi đồng ý và tiếp tục”</strong> chỉ mở khóa biểu mẫu. Bạn vẫn có thể dừng trước khi gửi.</p>
+  </section>
+  <h3>Tài khoản đã liên kết email hoặc số điện thoại thì sao?</h3>
+  <p>Thao tác bạn yêu cầu ở đây là <strong>đổi ảnh đại diện</strong>. Website không có chức năng đổi mật khẩu, thay email, thay số điện thoại hay gỡ liên kết tài khoản. Bạn không cần cung cấp những thông tin liên kết này hoặc mã OTP cho website.</p>
+  <p>Máy chủ vẫn nhận mật khẩu Garena khi bạn gửi yêu cầu. Việc đã liên kết email hoặc số điện thoại không có nghĩa là mật khẩu đó chỉ có quyền đổi ảnh.</p>
+  <h3>Bạn muốn thử trước?</h3>
+  <p>Nếu còn phân vân, bạn có thể dùng <strong>tài khoản phụ (acc clone) của chính mình</strong> với mật khẩu riêng để thử đổi ảnh. Nếu chỉ muốn xem giao diện, hãy mở <a href="/gioi-thieu">bản giới thiệu không cần đăng nhập</a>.</p>
+  <h3>Mật khẩu được xử lý và lưu thế nào?</h3><p>Phần web xử lý mật khẩu trong bộ nhớ và không ghi mật khẩu vào nhật ký hay cơ sở dữ liệu. Mô-đun đăng nhập cũng nhận mật khẩu. Dự án không có mã nguồn của mô-đun này để kiểm tra đầy đủ cách nó xử lý thông tin.</p>
+  <h3>Ai có thể sử dụng?</h3><p>Hãy dùng tài khoản bạn sở hữu hoặc được chủ tài khoản cho phép quản lý. Chọn ảnh bạn có quyền sử dụng và phù hợp với quy định của Garena.</p>
+  <h3>Ảnh được gửi thế nào?</h3><p>Ảnh xem trước nằm trên thiết bị. Sau khi bạn gửi yêu cầu, kết nối từ máy chủ để tải ảnh lên và lấy CAPTCHA dùng HTTP.</p>
+  <h3>Nếu cần xác minh thì sao?</h3><p>Bạn tự nhập CAPTCHA do Garena cung cấp. Bạn có thể hủy khi đang chờ nhập mã. Sau ba phút chờ, phiên tự đóng. Việc cập nhật hoàn tất khi Garena xác nhận.</p>
+  <div class="dialog-actions"><form method="dialog"><button>Quay lại</button></form><button id="agree" class="primary" type="button">Tôi đồng ý và tiếp tục</button></div>
+</dialog>
+</body></html>
