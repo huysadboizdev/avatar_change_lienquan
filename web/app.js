@@ -9,7 +9,6 @@ function showPassword(visible) {
   togglePassword.setAttribute('aria-label', togglePassword.textContent + ' mật khẩu');
 }
 togglePassword.addEventListener('click', () => showPassword(password.type === 'password'));
-window.addEventListener('pageshow', () => showPassword(false));
 const fields = byId('fields');
 const verify = byId('verify');
 const preview = byId('preview');
@@ -41,6 +40,25 @@ let session = '';
 let busy = false;
 let previewUrl = '';
 let validImage;
+let activeRequest;
+function clearCaptcha() {
+  session = '';
+  byId('answer').value = '';
+  byId('captchaImage').removeAttribute('src');
+}
+function clearAccount() {
+  clearCaptcha();
+  form.elements.account.value = '';
+  password.value = '';
+  showPassword(false);
+  validImage = undefined;
+  byId('image').value = '';
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = '';
+  preview.hidden = true;
+  preview.removeAttribute('src');
+  filename.textContent = defaultHint;
+}
 const waits = new Map();
 const accountKey = () => form.elements.account.value.trim().toLowerCase();
 function showWait(seconds) {
@@ -130,6 +148,8 @@ byId('image').addEventListener('change', async event => {
 });
 async function submit(path, payload, progress) {
   if (busy) return;
+  const request = new AbortController();
+  activeRequest = request;
   busy = true;
   sync();
   status(progress);
@@ -138,10 +158,10 @@ async function submit(path, payload, progress) {
     const json = !(payload instanceof FormData);
     if (json) headers['Content-Type'] = 'application/json';
     const response = await fetch('/api/' + path, {
-      method:'POST', headers, body: json ? JSON.stringify(payload) : payload,
+      method:'POST', headers, signal:request.signal, body: json ? JSON.stringify(payload) : payload,
     });
     const result = await response.json();
-    session = '';
+    if (request.signal.aborted) return;
     if (result.code === 'captcha_required' && result.session && result.captcha_image) {
       session = result.session;
       byId('captchaImage').src = 'data:image/png;base64,' + result.captcha_image;
@@ -149,25 +169,31 @@ async function submit(path, payload, progress) {
       status('Nhập mã trong ảnh để tiếp tục.');
     } else if (result.ok && result.code === 'done') {
       showWait(result.retryAfter);
-      status('Đã cập nhật ảnh đại diện Garena.');
+      clearAccount();
+      status('Đã cập nhật ảnh đại diện Garena. Bạn có thể nhập tài khoản khác.');
     } else if (result.code === 'account_cooldown') {
       showWait(Number(response.headers.get('Retry-After')));
       status('Tài khoản vừa đổi ảnh thành công. Hãy chờ hết đếm ngược để đổi lại.');
-    } else if (result.ok && result.code === 'cancelled') {
-      status('Đã hủy yêu cầu.');
+    } else if (path === 'cancel' && (result.code === 'cancelled' || result.code === 'invalid_state')) {
+      clearAccount();
+      status('Phiên cũ đã đóng. Bạn có thể nhập tài khoản khác.');
     } else {
+      if (path !== 'cancel' && result.code !== 'busy') clearCaptcha();
       const step = stepLabels[result.step];
       const message = messages[result.code] || 'Yêu cầu chưa hoàn tất.';
       status(step ? `Lỗi ở bước ${step} (${result.code}). ${message}` : `${message} (${result.code})`, true);
     }
   } catch {
-    session = '';
+    if (request.signal.aborted) return;
     status(messages.network_error, true);
   } finally {
-    busy = false;
-    sync();
-    if (session) byId('answer').focus();
-    else byId('captchaImage').removeAttribute('src');
+    if (activeRequest === request) {
+      activeRequest = undefined;
+      busy = false;
+      sync();
+      if (session) byId('answer').focus();
+      else if (path === 'cancel') form.elements.account.focus();
+    }
   }
 }
 form.addEventListener('submit', event => {
@@ -183,5 +209,24 @@ verify.addEventListener('submit', event => {
   if (session && answer) submit('captcha', {session, answer}, 'Đang xác minh…');
 });
 byId('cancel').addEventListener('click', () => submit('cancel', {session}, 'Đang hủy…'));
+window.addEventListener('pagehide', () => {
+  activeRequest?.abort();
+  activeRequest = undefined;
+  busy = false;
+  if (session) {
+    void fetch('/api/cancel', { method: 'POST', keepalive: true,
+      headers: {'Content-Type':'application/json', 'X-Avatar-Request':'1'},
+      body: JSON.stringify({session}),
+    }).catch(() => {});
+  }
+  clearAccount();
+  consent.checked = false;
+  status('');
+  sync();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !terms.open) terms.showModal();
+});
+clearAccount();
 sync();
 terms.showModal();

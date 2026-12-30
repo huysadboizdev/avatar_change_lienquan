@@ -153,7 +153,9 @@ async function api(req, res) {
   if (session.busy) throw fail(409, 'busy');
   if (req.url === '/api/cancel') {
     sessions.delete(session.token);
+    const closed = once(session.child, 'close');
     session.child.kill();
+    await closed;
     return {ok: true, code: 'cancelled'};
   }
   if (typeof input.answer !== 'string' || !input.answer.trim() || input.answer.length > 128)
