@@ -24,9 +24,9 @@
         <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg> Tài khoản Garena</h2>
         <label>Tên đăng nhập<input name="account" disabled autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="256"></label>
         <label>Mật khẩu<span class="private-field"><input name="password" aria-describedby="password-notice" disabled type="password" placeholder=" " autocomplete="current-password" required maxlength="1024"><span class="private-mask" aria-hidden="true">••••••••</span></span></label>
-        <div class="consent privacy-note"><p id="password-notice">Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, <strong>máy chủ Avatar Liên Quân HuyDev nhận tên đăng nhập, mật khẩu và ảnh</strong> để đăng nhập Garena và đổi ảnh cho bạn.</p>
+        <div class="consent privacy-note"><p id="password-notice">Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, máy chủ HuyDev nhận tên đăng nhập, mật khẩu và ảnh để gửi yêu cầu đến Garena. <strong>Ứng dụng web không lưu lại ba thông tin này.</strong></p>
           <button type="button" class="text-link" data-terms>Xem điều khoản và quyền riêng tư</button>
-          <label class="check"><input id="consent" name="consent" type="checkbox" value="v3" required> Đồng ý với điều khoản sử dụng.</label>
+          <label class="check"><input id="consent" name="consent" type="checkbox" value="v4" required> Đồng ý với điều khoản sử dụng.</label>
         </div>
         <button id="update" class="primary" type="submit" disabled>Cập nhật ảnh đại diện <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
       </section>
@@ -59,9 +59,10 @@
   <h2 id="terms-title">Quyền riêng tư và điều khoản</h2>
   <p class="demo-link"><a href="/gioi-thieu">Quay video giới thiệu mà không cần nhập tài khoản</a></p>
   <section class="privacy-note" aria-labelledby="privacy-heading">
-    <h3 id="privacy-heading">Ai nhận mật khẩu Garena của bạn?</h3>
-    <p id="privacy-summary">Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, trình duyệt gửi <strong>tên đăng nhập, mật khẩu và ảnh đã chọn đến máy chủ Avatar Liên Quân HuyDev</strong>. Đây là dịch vụ cộng đồng độc lập với Garena.</p>
-    <p>Máy chủ dùng thông tin này để đăng nhập Garena và đổi ảnh cho bạn. Bấm <strong>“Tôi đồng ý và tiếp tục”</strong> chỉ mở khóa biểu mẫu. Bạn vẫn có thể dừng trước khi gửi.</p>
+    <h3 id="privacy-heading">HuyDev có lưu tài khoản, mật khẩu hay ảnh của tôi không?</h3>
+    <p id="privacy-summary"><strong>Ứng dụng web HuyDev không ghi tên đăng nhập, mật khẩu hay ảnh của bạn vào tệp, nhật ký hoặc cơ sở dữ liệu.</strong> Bấm “Tôi đồng ý và tiếp tục” chỉ mở biểu mẫu.</p>
+    <p>Khi bạn bấm <strong>“Cập nhật ảnh đại diện”</strong>, máy chủ HuyDev nhận và xử lý các thông tin này trong bộ nhớ để đăng nhập và gửi ảnh đến Garena. Garena xử lý yêu cầu cập nhật ảnh trên tài khoản của bạn. HuyDev là dịch vụ cộng đồng độc lập với Garena.</p>
+    <p><strong>Phần thống kê chỉ lưu tổng số lượt</strong> mở trang, bắt đầu đổi ảnh và đổi thành công. Các bộ đếm này không gắn với tài khoản của bạn.</p>
   </section>
   <h3>Tài khoản đã liên kết email hoặc số điện thoại thì sao?</h3>
   <p>Thao tác bạn yêu cầu ở đây là <strong>đổi ảnh đại diện</strong>. Website không có chức năng đổi mật khẩu, thay email, thay số điện thoại hay gỡ liên kết tài khoản. Bạn không cần cung cấp những thông tin liên kết này hoặc mã OTP cho website.</p>

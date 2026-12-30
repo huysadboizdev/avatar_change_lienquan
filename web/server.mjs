@@ -105,7 +105,7 @@ async function api(req, res) {
       const form = await new Response(bytes, {headers: {'content-type': req.headers['content-type'] || ''}})
         .formData().catch(() => { throw fail(400, 'invalid_argument'); });
       const account = form.get('account'), password = form.get('password'), image = form.get('image');
-      if (form.get('consent') !== 'v3') throw fail(400, 'terms_required');
+      if (form.get('consent') !== 'v4') throw fail(400, 'terms_required');
       if (typeof account !== 'string' || !account.trim() || account.length > 256 ||
           typeof password !== 'string' || !password || password.length > 1024 ||
           !(image instanceof Blob) || !image.size) throw fail(400, 'invalid_argument');
