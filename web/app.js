@@ -41,7 +41,19 @@ let session = '';
 let busy = false;
 let previewUrl = '';
 let validImage;
+const waits = new Map();
+const accountKey = () => form.elements.account.value.trim().toLowerCase();
+function showWait(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return;
+  waits.set(accountKey(), Date.now() + seconds * 1000);
+  sync();
+}
+const updateLabel = byId('update-label');
+const defaultLabel = updateLabel.textContent;
+let tick;
+form.elements.account.addEventListener('input', sync);
 const messages = {
+  account_pending: 'Tài khoản này đang có yêu cầu đổi ảnh. Hãy hoàn tất yêu cầu đang mở.',
   terms_required: 'Vui lòng đọc và đồng ý với điều khoản hiện tại trước khi cập nhật ảnh.',
   invalid_argument: 'Kiểm tra tài khoản, mật khẩu và ảnh đã chọn.',
   unsupported_format: 'Định dạng ảnh chưa được hỗ trợ. Với ảnh HEIC, hãy xuất sang JPG hoặc PNG.',
@@ -67,8 +79,14 @@ function status(message, error = false) {
   byId('status').className = error ? 'error' : '';
 }
 function sync() {
+  clearTimeout(tick);
+  const now = Date.now();
+  for (const [key, end] of waits) if (end <= now) waits.delete(key);
+  const remaining = Math.max(0, Math.ceil(((waits.get(accountKey()) || 0) - now) / 1000));
+  updateLabel.textContent = remaining ? `Đổi ảnh lại sau ${remaining} giây ` : defaultLabel;
+  if (waits.size) tick = setTimeout(sync, 1000);
   fields.disabled = busy || Boolean(session);
-  byId('update').disabled = fields.disabled || !consent.checked || !validImage || validImage !== byId('image').files[0];
+  byId('update').disabled = remaining > 0 || fields.disabled || !consent.checked || !validImage || validImage !== byId('image').files[0];
   form.elements.account.disabled = !consent.checked;
   form.elements.password.disabled = !consent.checked;
   togglePassword.disabled = fields.disabled || !consent.checked;
@@ -93,9 +111,13 @@ byId('image').addEventListener('change', async event => {
   try {
     await checkImage(file, url);
     if (previewUrl !== url) return;
-    validImage = file;
     preview.src = url;
+    await preview.decode();
+    if (previewUrl !== url) return;
     preview.hidden = false;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (previewUrl !== url) return;
+    validImage = file;
     filename.textContent = file.name + ' · Sẵn sàng để gửi';
   } catch (error) {
     if (previewUrl !== url) return;
@@ -126,7 +148,11 @@ async function submit(path, payload, progress) {
       byId('answer').value = '';
       status('Nhập mã trong ảnh để tiếp tục.');
     } else if (result.ok && result.code === 'done') {
+      showWait(result.retryAfter);
       status('Đã cập nhật ảnh đại diện Garena.');
+    } else if (result.code === 'account_cooldown') {
+      showWait(Number(response.headers.get('Retry-After')));
+      status('Tài khoản vừa đổi ảnh thành công. Hãy chờ hết đếm ngược để đổi lại.');
     } else if (result.ok && result.code === 'cancelled') {
       status('Đã hủy yêu cầu.');
     } else {
@@ -146,7 +172,7 @@ async function submit(path, payload, progress) {
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (busy || session || !consent.checked || !validImage || validImage !== byId('image').files[0]) return;
+  if (byId('update').disabled || !validImage || validImage !== byId('image').files[0]) return;
   const payload = new FormData(form);
   form.elements.password.value = '';
   submit('change', payload, 'Đang xử lý ảnh và kết nối Garena…');

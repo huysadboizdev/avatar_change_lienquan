@@ -33,6 +33,8 @@ Báo cáo gồm lượt tải trang chính và trang giới thiệu, số yêu c
 
 Sao lưu thư mục `data/` trên VPS để giữ số liệu khi triển khai lại, hoặc đặt `STATS_DB_PATH` tới tệp trên ổ lưu trữ bền vững có quyền ghi. SQLite chỉ lưu tên bộ đếm và tổng số. Telegram chỉ nhận báo cáo tổng hợp khi quản trị viên yêu cầu. Để trống hai biến Telegram nếu chỉ muốn đếm.
 
+Sau mỗi lần Garena xác nhận thành công, cùng tên đăng nhập phải chờ 60 giây trước lần đổi tiếp theo. Đổi thời gian bằng `AVATAR_COOLDOWN_SECONDS` trong `.env` (1–86400 giây) và khởi động lại dịch vụ. Bộ đếm chờ nằm trong bộ nhớ của từng tiến trình Node và được đặt lại khi tiến trình khởi động lại.
+
 ## Dùng từ PC và điện thoại
 
 Triển khai thư mục `web/` và worker đã build cho đúng hệ điều hành máy chủ vào cùng cấu trúc thư mục như trên. Chạy một tiến trình Node và đặt reverse proxy HTTPS phía trước cổng 8787. Trên nền tảng yêu cầu lắng nghe trên mọi giao diện, đặt `HOST=0.0.0.0` và dùng biến `PORT` của nền tảng. Người dùng mở cùng một địa chỉ HTTPS bằng trình duyệt.

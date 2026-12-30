@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
@@ -27,6 +27,12 @@ const workerPath = ['release', 'debug']
   .map(mode => fileURLToPath(new URL('../target/' + mode + '/' + executable, import.meta.url)))
   .find(existsSync);
 const sessions = new Map();
+const accountSalt = randomBytes(32);
+const pendingAccounts = new Set();
+const cooldowns = new Map();
+const cooldownSeconds = Number(process.env.AVATAR_COOLDOWN_SECONDS || 60);
+if (!Number.isInteger(cooldownSeconds) || cooldownSeconds < 1 || cooldownSeconds > 86400)
+  throw new Error('AVATAR_COOLDOWN_SECONDS phải là số nguyên từ 1 đến 86400.');
 let active = 0;
 const maxImage = 32 * 1024 * 1024;
 
@@ -45,15 +51,17 @@ async function body(req, limit) {
   return Buffer.concat(chunks);
 }
 
-function openWorker() {
+function openWorker(accountKey) {
   const workerEnv = { ...process.env };
   delete workerEnv.TELEGRAM_BOT_TOKEN;
   const child = spawn(workerPath, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: workerEnv });
-  const session = { child, lines: createInterface({input: child.stdout})[Symbol.asyncIterator](),
+  pendingAccounts.add(accountKey);
+  const session = { child, accountKey, lines: createInterface({input: child.stdout})[Symbol.asyncIterator](),
     token: randomBytes(32).toString('hex'), timer: null, busy: false };
   child.on('error', () => child.stdout.destroy());
   child.stdin.on('error', () => child.kill());
   child.once('close', () => {
+    pendingAccounts.delete(accountKey);
     sessions.delete(session.token);
     clearTimeout(session.timer);
     active--;
@@ -76,7 +84,16 @@ async function step(session, input, res) {
     const line = await session.lines.next();
     if (line.done) throw fail(502, 'network_error');
     const result = JSON.parse(line.value);
-    if (result.ok === true && result.code === 'done') stats.count('successes');
+    if (result.ok === true && result.code === 'done') {
+      stats.count('successes');
+      const until = Date.now() + cooldownSeconds * 1000;
+      const key = session.accountKey;
+      cooldowns.set(key, until);
+      setTimeout(() => {
+        if (cooldowns.get(key) === until) cooldowns.delete(key);
+      }, cooldownSeconds * 1000).unref();
+      result.retryAfter = cooldownSeconds;
+    }
     if (result.code === 'captcha_required') {
       sessions.set(session.token, session);
       result.session = session.token;
@@ -113,7 +130,14 @@ async function api(req, res) {
       if (image.size > maxImage) throw fail(413, 'image_too_large');
       if (!workerPath) throw fail(503, 'worker_missing');
       const encoded = Buffer.from(await image.arrayBuffer()).toString('base64');
-      worker = openWorker();
+      const key = createHmac('sha256', accountSalt).update(account.trim().toLowerCase()).digest('hex');
+      const remaining = Math.ceil(((cooldowns.get(key) || 0) - Date.now()) / 1000);
+      if (remaining > 0) {
+        res.setHeader('Retry-After', String(remaining));
+        throw fail(429, 'account_cooldown');
+      }
+      if (pendingAccounts.has(key)) throw fail(409, 'account_pending');
+      worker = openWorker(key);
       stats.count('attempts');
       return await step(worker, {account: account.trim(), password, image: encoded}, res);
     } finally {
