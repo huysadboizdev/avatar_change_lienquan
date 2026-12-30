@@ -48,11 +48,10 @@ input:not([type=file]):not([type=checkbox]) { display:block; width:100%; margin:
 :focus-visible,.picker:focus-within { outline:3px solid #7974db; outline-offset:3px }
 .hint { margin:3px 0; color:#575d70; font-size:13px; overflow-wrap:anywhere }
 .details { display:flex; flex-direction:column }
-.private-field { position:relative; display:block; margin:6px 0 15px; height:46px; border:1px solid #babdca; border-radius:10px }
-.private-field:focus-within { outline:3px solid #7974db; outline-offset:3px }
-.private-field input[type=password] { position:absolute; inset:0; margin:0; height:100%; opacity:0 }
-.private-mask { position:absolute; inset:0; display:flex; align-items:center; padding-inline:14px; pointer-events:none; letter-spacing:2px }
-.private-field input:placeholder-shown + .private-mask { visibility:hidden }
+.password-field { display:flex; align-items:center; gap:8px; margin:6px 0 15px }
+.password-field #password { min-width:0; margin:0 }
+.password-field button { min-width:64px; min-height:44px; padding:8px }
+#password::-ms-reveal { display:none }
 .demo-link { margin-bottom:16px }
 .demo-link a { color:var(--accent); font-weight:650 }
 .demo-card { max-width:520px }

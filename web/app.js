@@ -1,5 +1,14 @@
 const byId = id => document.getElementById(id);
 const form = byId('change');
+const password = byId('password');
+const togglePassword = byId('toggle-password');
+function showPassword(visible) {
+  password.type = visible ? 'text' : 'password';
+  togglePassword.textContent = visible ? 'Ẩn' : 'Hiện';
+  togglePassword.setAttribute('aria-label', togglePassword.textContent + ' mật khẩu');
+}
+togglePassword.addEventListener('click', () => showPassword(password.type === 'password'));
+window.addEventListener('pageshow', () => showPassword(false));
 const fields = byId('fields');
 const verify = byId('verify');
 const preview = byId('preview');
@@ -52,6 +61,8 @@ function sync() {
   byId('update').disabled = fields.disabled || !consent.checked;
   form.elements.account.disabled = !consent.checked;
   form.elements.password.disabled = !consent.checked;
+  togglePassword.disabled = fields.disabled || !consent.checked;
+  if (togglePassword.disabled) showPassword(false);
   byId('agree').hidden = consent.checked;
   byId('challenge').hidden = !session;
   for (const control of verify.elements) control.disabled = busy;
