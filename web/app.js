@@ -44,7 +44,7 @@ const messages = {
   invalid_argument: 'Kiểm tra tài khoản, mật khẩu và ảnh đã chọn.',
   unsupported_format: 'Định dạng ảnh chưa được hỗ trợ. Với ảnh HEIC, hãy xuất sang JPG hoặc PNG.',
   invalid_image: 'Không thể đọc ảnh. Hãy chọn ảnh khác.',
-  image_too_large: 'Ảnh vượt giới hạn 1 MB hoặc 24 triệu điểm ảnh. Vui lòng chọn ảnh khác.',
+  image_too_large: 'Ảnh vượt giới hạn 32 MiB hoặc 24 triệu điểm ảnh. Vui lòng chọn ảnh khác.',
   login_rejected: 'Garena từ chối đăng nhập. Hãy kiểm tra thông tin tài khoản.',
   invalid_state: 'Phiên xác minh đã kết thúc. Hãy gửi lại yêu cầu.',
   busy: 'Máy chủ đang bận. Hãy thử lại sau.',
@@ -77,10 +77,10 @@ byId('image').addEventListener('change', event => {
   status('');
   sync();
   if (!file) return;
-  if (file.size > 1_000_000) {
+  if (file.size > 32 * 1024 * 1024) {
     input.value = '';
     sync();
-    filename.textContent = 'Ảnh vượt quá 1 MB. Vui lòng chọn ảnh khác.';
+    filename.textContent = 'Ảnh vượt quá 32 MiB. Vui lòng chọn ảnh khác.';
     status(filename.textContent, true);
     return;
   }

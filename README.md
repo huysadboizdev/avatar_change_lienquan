@@ -37,7 +37,7 @@ Sao lưu thư mục `data/` trên VPS để giữ số liệu khi triển khai l
 
 Triển khai thư mục `web/` và worker đã build cho đúng hệ điều hành máy chủ vào cùng cấu trúc thư mục như trên. Chạy một tiến trình Node và đặt reverse proxy HTTPS phía trước cổng 8787. Trên nền tảng yêu cầu lắng nghe trên mọi giao diện, đặt `HOST=0.0.0.0` và dùng biến `PORT` của nền tảng. Người dùng mở cùng một địa chỉ HTTPS bằng trình duyệt.
 
-Máy chủ cần kết nối TCP ra ngoài tới dịch vụ Garena. Đặt giới hạn request của proxy tối thiểu 2 MiB để nhận ảnh tối đa 1 MB (1.000.000 byte) kèm dữ liệu biểu mẫu và thời gian chờ phản hồi ít nhất 95 giây. Tắt thu thập request body trong proxy và công cụ giám sát vì yêu cầu chứa mật khẩu. Ở bản này, tối đa bốn lượt xử lý chạy đồng thời trên mỗi tiến trình Node. Nếu dùng nhiều bản sao của server, cần định tuyến các bước CAPTCHA về đúng bản sao đã nhận lượt đăng nhập.
+Máy chủ cần kết nối TCP ra ngoài tới dịch vụ Garena. Đặt giới hạn request của proxy tối thiểu 33 MiB để nhận ảnh tối đa 32 MiB và thời gian chờ phản hồi ít nhất 95 giây. Tắt thu thập request body trong proxy và công cụ giám sát vì yêu cầu chứa mật khẩu. Ở bản này, tối đa bốn lượt xử lý chạy đồng thời trên mỗi tiến trình Node. Nếu dùng nhiều bản sao của server, cần định tuyến các bước CAPTCHA về đúng bản sao đã nhận lượt đăng nhập.
 
 ## Luồng xử lý
 
