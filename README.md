@@ -1,6 +1,6 @@
 # Avatar Liên Quân HuyDev
 
-Trên Ubuntu, cài Git, Node.js 22+, Rust stable và bộ công cụ biên dịch build-essential. Sau đó chạy các lệnh sau.
+Trên Ubuntu, cài Git, Node.js 22.13 trở lên (có SQLite tích hợp), Rust stable và bộ công cụ biên dịch build-essential. Sau đó chạy các lệnh sau.
 
 ```sh
 git clone https://github.com/huysadboizdev/avatar_change_lienquan.git
@@ -10,6 +10,28 @@ node web/server.mjs
 ```
 
 Mở <http://127.0.0.1:8787>. Trên máy phát triển đã build worker ở chế độ debug, chỉ cần chạy lệnh Node. Server ưu tiên worker trong `target/release`, sau đó tìm trong `target/debug`.
+
+## Xem tổng quan qua Telegram
+
+Website tự đếm từ khi chạy phiên bản này. Để nhận báo cáo, tạo bot riêng bằng lệnh `/newbot` với **@BotFather**. Tạo tệp cấu hình trên VPS trong thư mục gốc của repo:
+
+```sh
+cp -n .env.example .env
+chmod 600 .env
+nano .env
+```
+
+Điền token do BotFather cấp vào `TELEGRAM_BOT_TOKEN`. Điền ID số của tài khoản Telegram quản trị vào `TELEGRAM_ADMIN_ID`. Nếu chưa biết ID, gửi một tin nhắn riêng cho bot mới, rồi chạy lệnh sau trong thư mục repo trước khi bật bot. Lệnh đọc token từ tệp và chỉ in ID của cuộc trò chuyện riêng gần nhất. Thực hiện khi chỉ mình bạn đã nhắn bot.
+
+```sh
+node --env-file=.env --input-type=module -e "const r=await fetch('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/getUpdates'); const j=await r.json(); console.log(j.result?.map(u=>u.message).filter(m=>m?.chat.type==='private').at(-1)?.from.id ?? 'Chưa tìm thấy tin nhắn');"
+```
+
+Khởi động lại tiến trình Node. Mở chat riêng với bot và gửi `/stats`. Bot chỉ trả lời tài khoản quản trị. Dùng một tiến trình polling cho mỗi token và một bot riêng chưa cấu hình webhook.
+
+Báo cáo gồm lượt tải trang chính và trang giới thiệu, số yêu cầu hợp lệ đã chuyển sang worker và số lần Garena xác nhận đổi thành công. Tải lại trang tính thêm một lượt. Trả lời CAPTCHA nhiều lần trong cùng yêu cầu chỉ tính một lượt bắt đầu. Các số liệu là tổng lượt kể từ khi bật bộ đếm, không đếm người dùng duy nhất.
+
+Sao lưu thư mục `data/` trên VPS để giữ số liệu khi triển khai lại, hoặc đặt `STATS_DB_PATH` tới tệp trên ổ lưu trữ bền vững có quyền ghi. SQLite chỉ lưu tên bộ đếm và tổng số. Telegram chỉ nhận báo cáo tổng hợp khi quản trị viên yêu cầu. Để trống hai biến Telegram nếu chỉ muốn đếm.
 
 ## Dùng từ PC và điện thoại
 

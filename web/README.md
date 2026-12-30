@@ -1,6 +1,6 @@
 # Chạy Avatar Studio
 
-Chạy từ thư mục gốc của dự án với Node.js 22+ và Rust stable.
+Chạy từ thư mục gốc của dự án với Node.js 22.13+ và Rust stable. Xem [cấu hình bot thống kê Telegram](../README.md#xem-tổng-quan-qua-telegram).
 
 ```sh
 cargo build --release --locked --bin avatar-web-worker

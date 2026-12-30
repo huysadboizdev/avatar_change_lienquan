@@ -5,6 +5,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
+import { openStats, pollTelegram } from './stats.mjs';
+
+const envFile = fileURLToPath(new URL('../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+const stats = openStats(process.env.STATS_DB_PATH || fileURLToPath(new URL('../data/stats.sqlite', import.meta.url)));
 
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || '127.0.0.1';
@@ -40,7 +45,9 @@ async function body(req, limit) {
 }
 
 function openWorker() {
-  const child = spawn(workerPath, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  const workerEnv = { ...process.env };
+  delete workerEnv.TELEGRAM_BOT_TOKEN;
+  const child = spawn(workerPath, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: workerEnv });
   const session = { child, lines: createInterface({input: child.stdout})[Symbol.asyncIterator](),
     token: randomBytes(32).toString('hex'), timer: null, busy: false };
   child.on('error', () => child.stdout.destroy());
@@ -68,6 +75,7 @@ async function step(session, input, res) {
     const line = await session.lines.next();
     if (line.done) throw fail(502, 'network_error');
     const result = JSON.parse(line.value);
+    if (result.ok === true && result.code === 'done') stats.count('successes');
     if (result.code === 'captcha_required') {
       sessions.set(session.token, session);
       result.session = session.token;
@@ -105,6 +113,7 @@ async function api(req, res) {
       if (!workerPath) throw fail(503, 'worker_missing');
       const encoded = Buffer.from(await image.arrayBuffer()).toString('base64');
       worker = openWorker();
+      stats.count('attempts');
       return await step(worker, {account: account.trim(), password, image: encoded}, res);
     } finally {
       if (!worker) active--;
@@ -132,8 +141,12 @@ const server = http.createServer({ requestTimeout: 60_000 }, async (req, res) =>
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
-  const asset = assets.get(req.url);
+  const path = req.url.split('?')[0];
+  const asset = assets.get(path);
   if (req.method === 'GET' && asset) {
+    if (path === '/' || path === '/gioi-thieu') {
+      res.once('finish', () => stats.count(path === '/' ? 'home' : 'demo'));
+    }
     res.writeHead(200, {'Content-Type': asset[1]}).end(asset[0]);
     return;
   }
@@ -150,3 +163,7 @@ server.listen(port, host);
 await once(server, 'listening');
 console.log('Avatar Studio — http://' + host + ':' + server.address().port);
 if (!workerPath) console.warn('Build the Rust worker to enable avatar changes.');
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const adminId = process.env.TELEGRAM_ADMIN_ID;
+if (token && /^\d+$/.test(adminId || '')) void pollTelegram(token, adminId, stats);
+else if (token || adminId) console.warn('Telegram chưa bật. Kiểm tra token và ID Telegram dạng số trong .env.');
